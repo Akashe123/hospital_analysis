@@ -154,7 +154,7 @@ Through this project, I demonstrate practical skills in:
 Aspiring Data Analyst | Computer Science and Engineering
 
 - **GitHub:** [Akashe123](https://github.com/Akashe123)
-- **LinkedIn:** [Connect with me](https://www.linkedin.com/in/akash-e/)
+- **LinkedIn:** [Connect with me](www.linkedin.com/in/aksh-e)
 - **Portfolio:** [View My Portfolio](https://portfolio-wine-nine-13.vercel.app/)
 
 ---
