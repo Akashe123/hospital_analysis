@@ -1,0 +1,49 @@
+{
+  "readmission_classification": {
+    "best_model": "Random Forest",
+    "models": {
+      "Logistic Regression": {
+        "roc_auc": 0.6699,
+        "pr_auc": 0.2249,
+        "f1": 0.2799,
+        "recall": 0.492,
+        "precision": 0.1956,
+        "accuracy": 0.7127,
+        "threshold": 0.521
+      },
+      "Random Forest": {
+        "roc_auc": 0.6769,
+        "pr_auc": 0.2269,
+        "f1": 0.2871,
+        "recall": 0.5152,
+        "precision": 0.199,
+        "accuracy": 0.7097,
+        "threshold": 0.496
+      },
+      "XGBoost": {
+        "roc_auc": 0.6754,
+        "pr_auc": 0.2396,
+        "f1": 0.288,
+        "recall": 0.4434,
+        "precision": 0.2133,
+        "accuracy": 0.7512,
+        "threshold": 0.55
+      }
+    }
+  },
+  "length_of_stay_regression": {
+    "best_model": "XGBoost Regressor",
+    "models": {
+      "Random Forest Regressor": {
+        "mae_days": 2.144,
+        "rmse_days": 2.777,
+        "r2": 0.1271
+      },
+      "XGBoost Regressor": {
+        "mae_days": 2.121,
+        "rmse_days": 2.755,
+        "r2": 0.1411
+      }
+    }
+  }
+}

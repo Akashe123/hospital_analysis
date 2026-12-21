@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Executive Care Command Center — Hospital Analytics &amp; ML</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Executive Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>CarePulse Exec</strong>
+          <span>Hospital Command</span>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Executive Views</div>
+      <button class="nav-btn active" data-tab="summary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Executive Summary
+      </button>
+      <button class="nav-btn" data-tab="roi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Financial Impact &amp; ROI
+      </button>
+      <button class="nav-btn" data-tab="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+        Clinical Analytics
+      </button>
+      <button class="nav-btn" data-tab="governance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Model Governance
+      </button>
+      <button class="nav-btn" data-tab="predictor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+        Patient Risk Simulator
+      </button>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Checking pipeline...</span>
+        </div>
+        <div>Source: UCI Diabetes 130-US Hospitals (Real Public EHR Data)</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Executive Summary</h1>
+          <p id="pageSub">Hospital-wide readmission exposure, service-line priorities, and operational takeaways</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="chip" id="topCohortChip">10-Year Real EHR Cohort</span>
+          <span class="chip chip-teal" id="topModelChip">ML Risk Engine Ready</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="setup-banner" id="setupBanner">
+          <strong>Live data pipeline not yet run in this folder.</strong>
+          Showing executive layout preview — run <code>python src/01_data_loader.py</code> through
+          <code>python src/05_model_explainability.py</code> in your VS Code terminal to populate all live figures, tables, and predictions.
+        </div>
+
+        <!-- TAB 1: EXECUTIVE SUMMARY -->
+        <section id="summary" class="panel active">
+          <div class="hero">
+            <div>
+              <div class="hero-kicker">C-Suite Readmission Briefing</div>
+              <h2>Reduce preventable 30-day readmissions without expanding bed capacity.</h2>
+              <p>
+                Predictive analytics flags highest-risk discharges before patients leave the hospital,
+                letting nursing teams focus 7-day follow-up and medication reconciliation where financial
+                and clinical returns are highest.
+              </p>
+            </div>
+            <div class="hero-stat">
+              <small>Est. Readmission Cost Exposure</small>
+              <strong id="heroExposure">$—</strong>
+              <span id="heroExposureSub">At $15,200 benchmark cost / readmission</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Inpatient Encounters</div>
+              <div class="kpi-value" id="kpiEncounters">—</div>
+              <div class="kpi-sub" id="kpiPatients">— unique patients analyzed</div>
+            </div>
+            <div class="kpi-card coral">
+              <div class="kpi-label">30-Day Readmission Rate</div>
+              <div class="kpi-value" id="kpiReadmRate">—</div>
+              <div class="kpi-sub" id="kpiReadmCount">— estimated early readmissions</div>
+            </div>
+            <div class="kpi-card teal">
+              <div class="kpi-label">Avg Length of Stay</div>
+              <div class="kpi-value" id="kpiLos">—</div>
+              <div class="kpi-sub" id="kpiLosMed">Median — days per encounter</div>
+            </div>
+            <div class="kpi-card amber">
+              <div class="kpi-label">Top Risk Service Line</div>
+              <div class="kpi-value" id="kpiTopDiag" style="font-size:1.45rem;">—</div>
+              <div class="kpi-sub" id="kpiTopDiagRate">Highest 30-day return rate</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Service-Line Readmission Exposure</h3>
+                  <p class="card-sub">Ranked by total 30-day readmissions and estimated cost impact</p>
+                </div>
+                <span class="badge badge-navy">SQLite Live Query</span>
+              </div>
+              <div class="table-wrap">
+                <table id="diagTable">
+                  <thead>
+                    <tr>
+                      <th>Clinical Group</th>
+                      <th>Encounters</th>
+                      <th>30-Day Rate</th>
+                      <th>Share of Returns</th>
+                      <th>Avg LOS</th>
+                      <th>Est. Exposure</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Recommended CEO Priorities</h3>
+                  <p class="card-sub">Highest-leverage operational actions grounded in the data</p>
+                </div>
+              </div>
+              <div class="priority-list">
+                <div class="priority-item urgent">
+                  <strong>1. Target repeat-admission patients first</strong>
+                  <p>Patients with 2+ prior inpatient stays carry sharply higher 30-day return risk. Auto-enroll them into 7-day transitional care follow-ups.</p>
+                </div>
+                <div class="priority-item caution">
+                  <strong>2. Tighten discharge handoffs to SNF &amp; Home Health</strong>
+                  <p>Discharge disposition is a top predictive signal. Standardize pharmacist medication reconciliation prior to transfer.</p>
+                </div>
+                <div class="priority-item">
+                  <strong>3. Expand inpatient A1C &amp; glycemic screening</strong>
+                  <p>Missing HbA1c and glucose records reduce clinical visibility. Closing lab documentation gaps strengthens both care quality and model accuracy.</p>
+                </div>
+                <div class="priority-item">
+                  <strong>4. Use ML scores as a triage signal, not a gatekeeper</strong>
+                  <p>Pair predictive risk flags with nurse judgment and quarterly subgroup fairness audits across age and diagnosis lines.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: FINANCIAL IMPACT & ROI -->
+        <section id="roi" class="panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Interactive What-If Savings Simulator</h3>
+                  <p class="card-sub">Adjust assumptions to estimate annual financial &amp; bed-capacity upside</p>
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>Average Cost per 30-Day Readmission</span>
+                  <span class="val" id="lblCost">$15,200</span>
+                </div>
+                <input type="range" id="rngCost" min="8000" max="28000" step="200" value="15200" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>Target Relative Reduction in Preventable Readmissions</span>
+                  <span class="val" id="lblReduction">12%</span>
+                </div>
+                <input type="range" id="rngReduction" min="3" max="30" step="1" value="12" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>Intervention Cost per Flagged Patient (Call + Follow-up)</span>
+                  <span class="val" id="lblProgramCost">$350</span>
+                </div>
+                <input type="range" id="rngProgramCost" min="100" max="1200" step="25" value="350" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label">
+                  <span>High-Risk Cohort Share Targeted by Care Team</span>
+                  <span class="val" id="lblCoverage">25%</span>
+                </div>
+                <input type="range" id="rngCoverage" min="10" max="60" step="5" value="25" />
+              </div>
+
+              <div class="roi-cards">
+                <div class="roi-box primary">
+                  <small>Projected Net Savings</small>
+                  <strong id="roiNetSavings">$—</strong>
+                </div>
+                <div class="roi-box">
+                  <small>Readmissions Avoided</small>
+                  <strong id="roiAvoided">—</strong>
+                </div>
+                <div class="roi-box">
+                  <small>Bed-Days Freed</small>
+                  <strong id="roiBedDays">—</strong>
+                </div>
+              </div>
+              <p class="card-sub" style="margin-top:12px;">
+                Illustrative executive scenario assuming the selected cohort absorbs the modeled reduction rate across the full encounter baseline. Actual ROI depends on payer mix, penalty exposure, and local staffing costs.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Exposure Mix by Service Line</h3>
+                  <p class="card-sub">Estimated cost concentration across top clinical categories</p>
+                </div>
+              </div>
+              <div id="exposureBars" class="priority-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CLINICAL ANALYTICS -->
+        <section id="analytics" class="panel">
+          <div class="card" style="padding:14px 18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h3 style="margin:0;">Analytics &amp; Visual Briefings</h3>
+                <p class="card-sub" style="margin:2px 0 0;">Click any chart to expand full-screen for boardroom presentations</p>
+              </div>
+              <div class="filter-pills">
+                <button class="pill-btn active" data-filter="all">All Charts</button>
+                <button class="pill-btn" data-filter="clinical">Clinical &amp; Operational</button>
+                <button class="pill-btn" data-filter="ml">ML Performance</button>
+              </div>
+            </div>
+          </div>
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </section>
+
+        <!-- TAB 4: MODEL GOVERNANCE -->
+        <section id="governance" class="panel">
+          <div class="grid-even">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>30-Day Readmission Model Scorecard</h3>
+                  <p class="card-sub">Evaluated on held-out patients (zero patient overlap between train &amp; test)</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="clfTable">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>ROC-AUC</th>
+                      <th>PR-AUC</th>
+                      <th>F1</th>
+                      <th>Recall</th>
+                      <th>Precision</th>
+                      <th>Cutoff</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Length of Stay Forecast Scorecard</h3>
+                  <p class="card-sub">Admission-time predictors only (no discharge-day leakage)</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="regTable">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>MAE (Days)</th>
+                      <th>RMSE (Days)</th>
+                      <th>R² Score</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="priority-item" style="margin-top:16px;">
+                <strong>Executive Governance Standard</strong>
+                <p>Data split strictly at the <em>patient level</em> (<code>GroupShuffleSplit</code>), expired/hospice discharges excluded, and decision thresholds tuned strictly on training cross-validation folds.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header">
+              <div>
+                <h3>Subgroup Fairness &amp; Calibration Audit</h3>
+                <p class="card-sub">Actual vs predicted readmission flags across age, gender, and primary diagnosis groups</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="auditTable">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Cohort</th>
+                    <th>Test Volume</th>
+                    <th>Actual Rate</th>
+                    <th>Flagged Rate</th>
+                    <th>Recall</th>
+                    <th>ROC-AUC</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: LIVE PATIENT RISK SIMULATOR -->
+        <section id="predictor" class="panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Patient Discharge Profile</h3>
+                  <p class="card-sub">Enter plain-English clinical inputs to score risk before discharge</p>
+                </div>
+              </div>
+              <form id="predForm">
+                <div class="form-grid">
+                  <div class="field"><label>Patient Age (Years)</label><input type="number" name="age_midpoint" min="18" max="100" value="75" required /></div>
+                  <div class="field"><label>Gender</label><select name="gender"><option>Female</option><option>Male</option></select></div>
+                  <div class="field"><label>Race / Ethnicity</label><select name="race"><option>Caucasian</option><option>AfricanAmerican</option><option>Hispanic</option><option>Asian</option><option>Other</option><option>Unknown</option></select></div>
+
+                  <div class="field"><label>Primary Diagnosis Line</label>
+                    <select name="diag_1_group">
+                      <option>Circulatory</option><option>Respiratory</option><option>Diabetes</option>
+                      <option>Digestive</option><option>Injury</option><option>Neoplasms</option>
+                      <option>Musculoskeletal</option><option>Genitourinary</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Admission Pathway</label>
+                    <select name="admission_type_id">
+                      <option value="1">Emergency</option>
+                      <option value="2">Urgent</option>
+                      <option value="3">Elective</option>
+                      <option value="7">Trauma Center</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Discharge Destination</label>
+                    <select name="discharge_disposition_id">
+                      <option value="3">Skilled Nursing Facility (SNF)</option>
+                      <option value="6">Home with Home Health</option>
+                      <option value="1">Routine Home Discharge</option>
+                    </select>
+                  </div>
+
+                  <div class="field"><label>Current Stay (Days)</label><input type="number" name="time_in_hospital" min="1" max="14" value="6" required /></div>
+                  <div class="field"><label>Lab Procedures</label><input type="number" name="num_lab_procedures" min="1" max="130" value="52" required /></div>
+                  <div class="field"><label>Clinical Procedures</label><input type="number" name="num_procedures" min="0" max="6" value="2" required /></div>
+
+                  <div class="field"><label>Medications Prescribed</label><input type="number" name="num_medications" min="1" max="80" value="18" required /></div>
+                  <div class="field"><label>Active Diagnoses Count</label><input type="number" name="number_diagnoses" min="1" max="16" value="8" required /></div>
+                  <div class="field"><label>Prior Inpatient Visits (1 yr)</label><input type="number" name="number_inpatient" min="0" max="20" value="2" required /></div>
+
+                  <div class="field"><label>Prior ER Visits (1 yr)</label><input type="number" name="number_emergency" min="0" max="20" value="1" required /></div>
+                  <div class="field"><label>Prior Outpatient Visits (1 yr)</label><input type="number" name="number_outpatient" min="0" max="20" value="1" required /></div>
+                  <div class="field"><label>HbA1c Lab Result</label>
+                    <select name="A1Cresult">
+                      <option>Not Tested</option><option>Norm</option><option>&gt;7</option><option>&gt;8</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary">Calculate Readmission Risk &amp; Care Plan</button>
+              </form>
+            </div>
+
+            <div class="card risk-panel">
+              <div class="card-header" style="width:100%;text-align:left;">
+                <div>
+                  <h3>Risk Assessment &amp; Action Plan</h3>
+                  <p class="card-sub">Live inference powered by the winning trained pipeline</p>
+                </div>
+              </div>
+
+              <div class="gauge-wrap">
+                <svg viewBox="0 0 220 130" width="210" height="125" aria-label="Readmission risk gauge">
+                  <path d="M 20 112 A 90 90 0 0 1 200 112" fill="none" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round"/>
+                  <path id="gaugeArc" d="M 20 112 A 90 90 0 0 1 200 112" fill="none" stroke="#0D8A78" stroke-width="18" stroke-linecap="round"
+                        stroke-dasharray="283" stroke-dashoffset="283" style="transition:stroke-dashoffset 0.6s ease, stroke 0.3s ease;"/>
+                </svg>
+                <div class="gauge-center">
+                  <strong id="gaugePct">—</strong>
+                  <span>30-Day Risk</span>
+                </div>
+              </div>
+
+              <div id="riskTierBadge" class="badge badge-navy" style="margin-bottom:8px;">Awaiting Scoring</div>
+              <p id="riskSummary" class="card-sub" style="max-width:340px;">
+                Submit the patient profile to calculate readmission likelihood, expected length of stay, and recommended intervention steps.
+              </p>
+
+              <div class="roi-cards" style="width:100%;grid-template-columns:1fr 1fr;margin-top:14px;">
+                <div class="roi-box">
+                  <small>Expected LOS</small>
+                  <strong id="predLos" style="font-size:1.35rem;">—</strong>
+                </div>
+                <div class="roi-box">
+                  <small>Expected Risk Cost</small>
+                  <strong id="predCost" style="font-size:1.35rem;">—</strong>
+                </div>
+              </div>
+
+              <ul class="action-checklist" id="actionList"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Full-screen Chart Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <img id="lbImg" src="" alt="" />
+      <div class="lightbox-caption">
+        <div>
+          <strong id="lbTitle" style="display:block;color:#0B2545;"></strong>
+          <span id="lbSub" style="font-size:0.84rem;color:#64748B;"></span>
+        </div>
+        <button class="close-btn" id="lbClose">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmtUSD = v => "$" + Math.round(Number(v || 0)).toLocaleString("en-US");
+    const fmtM = v => {
+      const n = Number(v || 0);
+      if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+      if (n >= 1e6) return "$" + (n / 1e6).toFixed(1) + "M";
+      return fmtUSD(n);
+    };
+
+    const TAB_META = {
+      summary: ["Executive Summary", "Hospital-wide readmission exposure, service-line priorities, and operational takeaways"],
+      roi: ["Financial Impact & ROI", "Interactive scenario modeling for preventable readmission reduction and bed-days saved"],
+      analytics: ["Clinical Analytics", "Boardroom-ready visualizations covering utilization trends and predictive performance"],
+      governance: ["Model Governance", "Out-of-sample model accuracy, data-leakage controls, and subgroup fairness audit"],
+      predictor: ["Patient Risk Simulator", "Score individual discharges and generate recommended care-team interventions"],
+    };
+
+    let kpiData = null;
+    let diagData = [];
+    let allFigures = [];
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById(tab).classList.add("active");
+        document.getElementById("pageTitle").textContent = TAB_META[tab][0];
+        document.getElementById("pageSub").textContent = TAB_META[tab][1];
+      });
+    });
+
+    async function safeJson(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function updateROI() {
+      const cost = Number(document.getElementById("rngCost").value);
+      const redPct = Number(document.getElementById("rngReduction").value);
+      const progCost = Number(document.getElementById("rngProgramCost").value);
+      const covPct = Number(document.getElementById("rngCoverage").value);
+
+      document.getElementById("lblCost").textContent = fmtUSD(cost);
+      document.getElementById("lblReduction").textContent = redPct + "%";
+      document.getElementById("lblProgramCost").textContent = fmtUSD(progCost);
+      document.getElementById("lblCoverage").textContent = covPct + "%";
+
+      if (!kpiData) {
+        document.getElementById("roiNetSavings").textContent = "Run pipeline";
+        document.getElementById("roiAvoided").textContent = "—";
+        document.getElementById("roiBedDays").textContent = "—";
+        return;
+      }
+
+      const totalEnc = Number(kpiData.total_encounters || 0);
+      const readmits = Number(kpiData.estimated_readmissions || 0);
+      const avgLos = Number(kpiData.avg_length_of_stay_days || 4.4);
+      const flagged = totalEnc * (covPct / 100);
+      const avoided = Math.round(readmits * (redPct / 100));
+      const grossSavings = avoided * cost;
+      const programSpend = flagged * progCost;
+      const netSavings = grossSavings - programSpend;
+
+      document.getElementById("roiNetSavings").textContent = fmtM(netSavings);
+      document.getElementById("roiAvoided").textContent = avoided.toLocaleString("en-US");
+      document.getElementById("roiBedDays").textContent = Math.round(avoided * avgLos).toLocaleString("en-US");
+
+      // Re-render exposure bars with chosen cost
+      const wrap = document.getElementById("exposureBars");
+      if (!diagData.length) {
+        wrap.innerHTML = `<div class="empty-state">Run <code>02_preprocessing.py</code> to load service-line cost exposure.</div>`;
+        return;
+      }
+      const maxReadm = Math.max(...diagData.map(d => Number(d.readmissions_30d || 0)), 1);
+      wrap.innerHTML = diagData.slice(0, 6).map(d => {
+        const exp = Number(d.readmissions_30d || 0) * cost;
+        const pct = Math.round((Number(d.readmissions_30d || 0) / maxReadm) * 100);
+        return `
+          <div style="padding:4px 0;">
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:5px;">
+              <strong>${d.diag_1_group}</strong>
+              <span style="color:#0B2545;font-weight:700;">${fmtM(exp)} (${d.share_of_readmissions_pct}%)</span>
+            </div>
+            <div style="height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#0D8A78,#C83E3E);border-radius:999px;"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    ["rngCost", "rngReduction", "rngProgramCost", "rngCoverage"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateROI);
+    });
+
+    function renderFigures(filter = "all") {
+      const grid = document.getElementById("galleryGrid");
+      const items = filter === "all" ? allFigures : allFigures.filter(f => f.category === filter);
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No charts generated yet. Run <code>python src/03_eda_visualizer.py</code> and <code>python src/05_model_explainability.py</code> to populate this gallery.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(f => `
+        <article class="chart-card" data-url="${f.url}" data-title="${f.title}" data-sub="${f.takeaway}">
+          <img src="${f.url}" alt="${f.title}" loading="lazy" />
+          <div class="chart-card-body">
+            <strong>${f.title}</strong>
+            <span>${f.takeaway}</span>
+          </div>
+        </article>`).join("");
+
+      grid.querySelectorAll(".chart-card").forEach(card => {
+        card.addEventListener("click", () => {
+          document.getElementById("lbImg").src = card.dataset.url;
+          document.getElementById("lbTitle").textContent = card.dataset.title;
+          document.getElementById("lbSub").textContent = card.dataset.sub;
+          document.getElementById("lightbox").classList.add("open");
+        });
+      });
+    }
+
+    document.querySelectorAll(".pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderFigures(btn.dataset.filter);
+      });
+    });
+
+    document.getElementById("lbClose").addEventListener("click", () => document.getElementById("lightbox").classList.remove("open"));
+    document.getElementById("lightbox").addEventListener("click", e => {
+      if (e.target.id === "lightbox") e.target.classList.remove("open");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.getElementById("lightbox").classList.remove("open");
+    });
+
+    document.getElementById("predForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload),
+      });
+      const d = await res.json();
+      if (d.error) {
+        document.getElementById("riskTierBadge").textContent = "Model Unavailable";
+        document.getElementById("riskTierBadge").className = "badge badge-mod";
+        document.getElementById("riskSummary").textContent = d.error;
+        return;
+      }
+
+      const pct = Number(d.readmission_probability_pct);
+      const offset = 283 - (283 * Math.min(Math.max(pct, 0), 100)) / 100;
+      const arc = document.getElementById("gaugeArc");
+      arc.style.strokeDashoffset = offset;
+      arc.style.stroke = d.risk_tier === "High" ? "#C83E3E" : (d.risk_tier === "Moderate" ? "#D97706" : "#0D8A78");
+
+      document.getElementById("gaugePct").textContent = pct.toFixed(1) + "%";
+      const badge = document.getElementById("riskTierBadge");
+      badge.textContent = `${d.risk_tier} Risk · ${d.flagged ? "Intervention Flagged" : "Standard Discharge"}`;
+      badge.className = "badge " + (d.risk_tier === "High" ? "badge-high" : (d.risk_tier === "Moderate" ? "badge-mod" : "badge-low"));
+      document.getElementById("riskSummary").textContent = d.summary + ` (${d.readmission_model}, cutoff ${d.threshold})`;
+      document.getElementById("predLos").textContent = d.predicted_los_days + " d";
+      document.getElementById("predCost").textContent = fmtUSD(d.expected_readmission_cost_usd);
+      document.getElementById("actionList").innerHTML = (d.recommended_actions || []).map(a => `<li>${a}</li>`).join("");
+    });
+
+    async function bootstrap() {
+      const status = await safeJson("/api/status");
+      if (status && status.ready) {
+        document.getElementById("statusDot").classList.add("live");
+        document.getElementById("statusText").textContent = "Live Data Connected";
+        document.getElementById("setupBanner").style.display = "none";
+      } else {
+        document.getElementById("statusText").textContent = "Awaiting Pipeline Run";
+        document.getElementById("setupBanner").style.display = "block";
+        document.getElementById("topModelChip").textContent = "Setup Required";
+      }
+
+      kpiData = await safeJson("/api/kpis");
+      if (kpiData) {
+        document.getElementById("kpiEncounters").textContent = Number(kpiData.total_encounters).toLocaleString("en-US");
+        document.getElementById("kpiPatients").textContent = Number(kpiData.unique_patients).toLocaleString("en-US") + " unique patients";
+        document.getElementById("kpiReadmRate").textContent = kpiData.readmitted_30d_rate_pct + "%";
+        document.getElementById("kpiReadmCount").textContent = Number(kpiData.estimated_readmissions).toLocaleString("en-US") + " early readmissions";
+        document.getElementById("kpiLos").textContent = kpiData.avg_length_of_stay_days + " d";
+        document.getElementById("kpiLosMed").textContent = "Median " + kpiData.median_length_of_stay_days + " days / stay";
+        document.getElementById("kpiTopDiag").textContent = kpiData.top_risk_diagnosis;
+        document.getElementById("kpiTopDiagRate").textContent = kpiData.top_risk_diagnosis_rate_pct + "% 30-day return rate";
+        document.getElementById("heroExposure").textContent = fmtM(kpiData.estimated_readmission_exposure_usd);
+      }
+
+      diagData = (await safeJson("/api/by-diagnosis")) || [];
+      const diagTbody = document.querySelector("#diagTable tbody");
+      if (diagData.length) {
+        diagTbody.innerHTML = diagData.map(r => `
+          <tr>
+            <td><strong>${r.diag_1_group}</strong></td>
+            <td>${Number(r.encounters).toLocaleString("en-US")}</td>
+            <td>
+              <span class="bar-inline"><span style="width:${Math.min(Number(r.readmission_rate_pct) * 5, 100)}%"></span></span>
+              ${r.readmission_rate_pct}%
+            </td>
+            <td>${r.share_of_readmissions_pct}%</td>
+            <td>${r.avg_los} d</td>
+            <td><strong>${fmtM(r.est_cost_exposure_usd)}</strong></td>
+          </tr>`).join("");
+      } else {
+        diagTbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">Run <code>python src/02_preprocessing.py</code> to load live service-line metrics.</td></tr>`;
+      }
+
+      updateROI();
+
+      allFigures = (await safeJson("/api/figures")) || [];
+      renderFigures("all");
+
+      const metrics = await safeJson("/api/metrics");
+      if (metrics) {
+        const clf = metrics.readmission_classification;
+        document.getElementById("topModelChip").textContent = `Champion: ${clf.best_model}`;
+        document.querySelector("#clfTable tbody").innerHTML = Object.entries(clf.models).map(([name, m]) => `
+          <tr class="${name === clf.best_model ? 'highlight-row' : ''}">
+            <td>${name}${name === clf.best_model ? ' <span class="badge badge-low">Best</span>' : ''}</td>
+            <td>${m.roc_auc}</td><td>${m.pr_auc}</td><td>${m.f1}</td>
+            <td>${m.recall}</td><td>${m.precision}</td><td>${m.threshold}</td>
+          </tr>`).join("");
+
+        const reg = metrics.length_of_stay_regression;
+        document.querySelector("#regTable tbody").innerHTML = Object.entries(reg.models).map(([name, m]) => `
+          <tr class="${name === reg.best_model ? 'highlight-row' : ''}">
+            <td>${name}${name === reg.best_model ? ' <span class="badge badge-low">Best</span>' : ''}</td>
+            <td>${m.mae_days}</td><td>${m.rmse_days}</td><td>${m.r2}</td>
+          </tr>`).join("");
+      } else {
+        document.querySelector("#clfTable tbody").innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:20px;">Run <code>python src/04_ml_pipeline.py</code> to populate model metrics.</td></tr>`;
+        document.querySelector("#regTable tbody").innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748B;padding:20px;">Run <code>python src/04_ml_pipeline.py</code> to populate LOS metrics.</td></tr>`;
+      }
+
+      const audit = (await safeJson("/api/subgroup-audit")) || [];
+      const auditTbody = document.querySelector("#auditTable tbody");
+      if (audit.length) {
+        auditTbody.innerHTML = audit.slice(0, 24).map(r => `
+          <tr>
+            <td>${r.group_col}</td>
+            <td><strong>${r.group_val}</strong></td>
+            <td>${Number(r.count).toLocaleString("en-US")}</td>
+            <td>${r.actual_rate_pct}%</td>
+            <td>${r.predicted_rate_pct}%</td>
+            <td>${r.recall}</td>
+            <td>${r.roc_auc || "—"}</td>
+          </tr>`).join("");
+      } else {
+        auditTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:20px;">Run <code>python src/05_model_explainability.py</code> to populate fairness audit results.</td></tr>`;
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

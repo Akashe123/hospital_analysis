@@ -1,0 +1,54 @@
+{
+  "rows": 101766,
+  "columns": 50,
+  "duplicate_rows": 0,
+  "duplicate_encounter_ids": 0,
+  "unique_patients": 71518,
+  "numeric_columns_count": 13,
+  "categorical_columns_count": 37,
+  "constant_columns": [
+    "examide",
+    "citoglipton"
+  ],
+  "missing_over_1_pct": {
+    "race": {
+      "count": 2273,
+      "pct": 2.23
+    },
+    "weight": {
+      "count": 98569,
+      "pct": 96.86
+    },
+    "payer_code": {
+      "count": 40256,
+      "pct": 39.56
+    },
+    "medical_specialty": {
+      "count": 49949,
+      "pct": 49.08
+    },
+    "diag_3": {
+      "count": 1423,
+      "pct": 1.4
+    },
+    "max_glu_serum": {
+      "count": 96420,
+      "pct": 94.75
+    },
+    "A1Cresult": {
+      "count": 84748,
+      "pct": 83.28
+    }
+  },
+  "ml_target_readmitted_counts": {
+    "NO": 54864,
+    ">30": 35545,
+    "<30": 11357
+  },
+  "ml_target_los_summary": {
+    "mean": 4.4,
+    "median": 4.0,
+    "min": 1,
+    "max": 14
+  }
+}

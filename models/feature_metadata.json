@@ -1,0 +1,58 @@
+{
+  "best_readmission_model": "Random Forest",
+  "readmission_threshold": 0.496,
+  "readmit_num_features": [
+    "age_midpoint",
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "total_prior_visits",
+    "number_diagnoses",
+    "med_changes_count",
+    "active_meds_count",
+    "labs_per_day"
+  ],
+  "readmit_cat_features": [
+    "race",
+    "gender",
+    "admission_type_id",
+    "discharge_disposition_id",
+    "admission_source_id",
+    "payer_code",
+    "medical_specialty",
+    "diag_1_group",
+    "max_glu_serum",
+    "A1Cresult",
+    "insulin",
+    "change",
+    "diabetesMed"
+  ],
+  "best_los_model": "XGBoost Regressor",
+  "los_num_features": [
+    "age_midpoint",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "total_prior_visits",
+    "number_diagnoses",
+    "active_meds_count"
+  ],
+  "los_cat_features": [
+    "race",
+    "gender",
+    "admission_type_id",
+    "admission_source_id",
+    "payer_code",
+    "medical_specialty",
+    "diag_1_group",
+    "max_glu_serum",
+    "A1Cresult",
+    "diabetesMed"
+  ],
+  "test_set_size": 19773,
+  "split_strategy": "GroupShuffleSplit(group='patient_nbr', test_size=0.2, random_state=42)"
+}

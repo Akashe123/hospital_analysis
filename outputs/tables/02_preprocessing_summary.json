@@ -1,0 +1,17 @@
+{
+  "raw_rows": 101766,
+  "raw_cols": 50,
+  "duplicates_removed": 0,
+  "dropped_columns": [
+    "weight",
+    "examide",
+    "citoglipton"
+  ],
+  "expired_or_hospice_removed": 2423,
+  "invalid_gender_removed": 3,
+  "clean_rows": 99340,
+  "clean_cols": 56,
+  "unique_patients": 69987,
+  "readmitted_30d_rate_pct": 11.39,
+  "remaining_nulls": 0
+}

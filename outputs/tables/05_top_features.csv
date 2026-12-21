@@ -1,0 +1,16 @@
+feature,importance,direction
+number_inpatient,0.13118248288869397,1.0
+total_prior_visits,0.10311305285774214,1.0
+labs_per_day,0.05948239502802095,1.0
+num_lab_procedures,0.051613792785173356,1.0
+num_medications,0.04966764313767693,1.0
+discharge_disposition_id_1,0.04859969138976454,1.0
+time_in_hospital,0.04184299763645284,1.0
+number_diagnoses,0.03742821862599021,1.0
+age_midpoint,0.033098581934713586,1.0
+discharge_disposition_id_22,0.027315666205324763,1.0
+number_emergency,0.026426034279789217,1.0
+num_procedures,0.023223006762680874,1.0
+active_meds_count,0.016416368189866404,1.0
+number_outpatient,0.01545529032589297,1.0
+discharge_disposition_id_3,0.013831502739930307,1.0

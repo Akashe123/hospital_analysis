@@ -1,0 +1,11 @@
+{
+  "total_encounters": 99340,
+  "unique_patients": 69987,
+  "readmitted_30d_rate_pct": 11.39,
+  "avg_length_of_stay_days": 4.38,
+  "median_length_of_stay_days": 4.0,
+  "avg_medications": 15.98,
+  "avg_lab_procedures": 42.91,
+  "top_risk_diagnosis": "Diabetes",
+  "top_risk_diagnosis_rate_pct": 13.1
+}
