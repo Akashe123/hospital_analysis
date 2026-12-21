@@ -1,14 +1,21 @@
 # 🏥 Hospital Data Analysis | Healthcare Analytics
 
-\<p align="center">
-&#x20; \<strong>Turning Healthcare Data into Meaningful Insights\</strong>
-\</p>
+<p align="center">
+  <strong>Turning Healthcare Data into Meaningful Insights</strong>
+</p>
 
-\<p align="center">   An Exploratory Data Analysis project focused on understanding hospital operations, patient trends, healthcare performance, and data-driven decision-making. \</p>
+<p align="center">
+  An Exploratory Data Analysis project focused on understanding hospital operations, patient trends, healthcare performance, and data-driven decision-making.
+</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Project-Healthcare%20Analytics-blue?style=for-the-badge](https://img.shields.io/badge/Project-Healthcare%20Analytics-blue?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Domain-Healthcare-green?style=for-the-badge](https://img.shields.io/badge/Domain-Healthcare-green?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Focus-Data%20Analysis-orange?style=for-the-badge](https://img.shields.io/badge/Focus-Data%20Analysis-orange?style=for-the-badge)" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Project-Healthcare%20Analytics-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Domain-Healthcare-green?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Focus-Data%20Analysis-orange?style=for-the-badge" />
+</p>
 
 ---
+
 
 ## 📌 Project Overview
 
